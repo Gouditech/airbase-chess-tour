@@ -3249,12 +3249,13 @@ function renderPalmaresPlayerCard(recherche) {
         st: { pts:e.pts, m:e.m, v:e.v, vB:e.vB, nB:e.nB, dB:e.dB, vN:e.vN, nN:e.nN, dN:e.dN } });
     }
   });
-  // Inclut aussi le tournoi en cours s'il a démarré.
+  // Inclut aussi le tournoi en cours s'il a démarré, EN TÊTE : c'est la plus récente
+  // des éditions, et les boutons du palmarès juste en dessous le placent déjà en premier.
   const moi = enCours.find(j => cEstLui(j.pseudo));
   if (moi) {
     if (!nom) nom = moi.name || null;
     if (!pseudo) pseudo = moi.pseudo;
-    parcours.push({ id: 'current', edition: state?.settings?.name || '', annee: t('palmares_ongoing'), rang: moi.rank, total: enCours.length, acte: tournoiFini,
+    parcours.unshift({ id: 'current', edition: state?.settings?.name || '', annee: t('palmares_ongoing'), rang: moi.rank, total: enCours.length, acte: tournoiFini,
       st: { pts:moi.pts, m:moi.m, v:moi.v, vB:moi.vB, nB:moi.nB, dB:moi.dB, vN:moi.vN, nN:moi.nN, dN:moi.dN } });
   }
   // Titre : "Nom (pseudo)" si les deux existent, sinon le pseudo seul.

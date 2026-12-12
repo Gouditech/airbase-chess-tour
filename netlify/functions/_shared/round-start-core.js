@@ -63,10 +63,10 @@ function civil(d) {
 }
 
 // Construit le message (fonction de la langue) pour la ronde dont l'annonce tombe
-// `aujourdhui`, ou renvoie null. L'annonce part le LENDEMAIN de l'ouverture : la veille
-// était la dernière journée de la ronde précédente, ses retards n'apparaissent que ce
-// jour-là, et l'admin a eu le temps de recevoir son alerte retard et de relire l'annonce
-// dans Admin → Notifs. Exporté pour les tests, et reproduit à l'identique par le site.
+// `aujourdhui`, ou renvoie null. L'annonce part le JOUR D'OUVERTURE de la ronde, qui est
+// le lendemain de l'échéance de la précédente (voir roundWindowStart) : ses retards
+// apparaissent ce jour-là, et l'alerte retard admin (vers 7-8h) arrive avant l'envoi
+// de 9h. Exporté pour les tests, et reproduit à l'identique par le site.
 function jourApres(d) { const x = new Date(d.getTime()); x.setDate(x.getDate() + 1); return x; }
 function construireAnnonce(settings, games, finals, aujourdhui) {
   const phaseFinale = settings.status === 'finals';
@@ -77,7 +77,7 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
     : games.filter(g => typeof g.round === 'number');
   const ouvreAujourdhui = candidats.find(m => {
     const debut = roundWindowStart(m, phaseFinale, settings, finals);
-    return debut && civil(jourApres(debut)) === aujourdhui;
+    return debut && civil(debut) === aujourdhui;
   });
   if (!ouvreAujourdhui) return null;
 

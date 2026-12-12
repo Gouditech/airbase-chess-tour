@@ -505,6 +505,10 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
             <input type="checkbox" id="auto-late-toggle" onchange="toggleAutoLateAlert()" style="width:18px;height:18px;flex-shrink:0">
             <label for="auto-late-toggle" style="font-size:13px;line-height:1.45">📅 <b>Alerte retard quotidienne</b> — pour toi seul.<br><span style="color:var(--gray);font-size:11.5px">Les joueurs ne reçoivent jamais cette alerte.</span></label>
           </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:10px 12px;border:1px solid #eee;border-radius:8px">
+            <input type="checkbox" id="auto-round-toggle" onchange="toggleAutoRoundStart()" style="width:18px;height:18px;flex-shrink:0">
+            <label for="auto-round-toggle" id="auto-round-label" style="font-size:13px;line-height:1.45">⏳ <b>Annonce de début de ronde</b> — à tous les joueurs, à 9h le premier jour de chaque ronde.<br><span style="color:var(--gray);font-size:11.5px">Annonce la date de fin de la ronde et liste les matchs en retard. Vérifie les dates de la ronde avant d'activer. Suspendu en mode maintenance.</span></label>
+          </div>
         </div>
         <div style="border-top:1px solid #eee;margin-top:8px;padding-top:12px">
           <button style="margin-top:10px" class="btn btn-gray" onclick="checkLateNow()" id="check-late-btn">🔍 Vérifier les retards maintenant</button>
@@ -5856,6 +5860,12 @@ window.toggleAutoNotify = async function() {
   await set(ref(db, 'settings/autoNotifyResults'), !current);
 };
 
+window.toggleAutoRoundStart = async function() {
+  if (!isAdmin) return;
+  const current = state?.settings?.autoNotifyRoundStart === true;
+  await set(ref(db, 'settings/autoNotifyRoundStart'), !current);
+};
+
 window.toggleAutoLateAlert = async function() {
   if (!isAdmin) return;
   const current = state?.settings?.autoNotifyLateAlerts === true;
@@ -6156,11 +6166,10 @@ function generateWhatsAppMsg(pourNotif, type) {
   const civil = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const aujourdhui = civil(new Date());
   const fenetreOuverte = (m, isFinal) => {
+    // roundWindowStart donne déjà le LENDEMAIN de la fin de la ronde précédente (et le
+    // jour du départ pour la première) : une ronde est ouverte dès ce jour-là.
     const debut = roundWindowStart(m, isFinal);
-    if (!debut) return true;
-    const depart = ABCT_DATES.parseDateLocale(isFinal ? s.finalsStartDate : s.poolStartDate);
-    const premiereRonde = depart && civil(depart) === civil(debut);
-    return premiereRonde ? civil(debut) <= aujourdhui : civil(debut) < aujourdhui;
+    return !debut || civil(debut) <= aujourdhui;
   };
 
   // ── LA RONDE EN COURS, D'APRÈS LES DATES ──
@@ -6389,6 +6398,7 @@ window.resetAll = async function() {
   fresh.settings.adminSubIdDev=prevSettings?.adminSubIdDev||null;
   fresh.settings.autoNotifyResults=prevSettings?.autoNotifyResults||false;
   fresh.settings.autoNotifyLateAlerts=prevSettings?.autoNotifyLateAlerts||false;
+  fresh.settings.autoNotifyRoundStart=prevSettings?.autoNotifyRoundStart||false;
   // Sans elle, l'époque retomberait à 0 et tous les appareils admin seraient déconnectés.
   fresh.settings.adminEpoque=prevSettings?.adminEpoque||null;
   // On écrit SECTION PAR SECTION, jamais à la racine.
@@ -7224,6 +7234,8 @@ function renderAdmin(){
     if (autoNotifCb) autoNotifCb.checked = state?.settings?.autoNotifyResults === true;
     const autoLateCb = document.getElementById('auto-late-toggle');
     if (autoLateCb) autoLateCb.checked = state?.settings?.autoNotifyLateAlerts === true;
+    const autoRoundCb = document.getElementById('auto-round-toggle');
+    if (autoRoundCb) autoRoundCb.checked = state?.settings?.autoNotifyRoundStart === true;
     renderAdminDeviceStatus();
     // Les deux rappels sont tenus à jour (retards, ronde en cours). L'annonce libre, elle,
     // n'est jamais pré-remplie : c'est le champ des messages écrits à la main.

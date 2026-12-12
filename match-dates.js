@@ -112,6 +112,13 @@
     var interval = isFinal ? (s.finalsInterval || 4) : (s.poolInterval || 4);
     var d = new Date(due.getTime());
     d.setDate(d.getDate() - interval);
+    // ── UNE RONDE COMMENCE LE LENDEMAIN DE LA FIN DE LA PRÉCÉDENTE ──
+    // Sans ce jour de plus, la ronde qui se termine et celle qui commence affichaient la
+    // MÊME date (« jusqu'au 11 déc. » puis « à partir du 11 déc. »), alors que le dernier
+    // jour appartient à la ronde qui se termine. Seule la toute première ronde (poules ou
+    // finales) commence le jour même de la date de départ réglée par l'admin.
+    var depart = parseDateLocale(isFinal ? s.finalsStartDate : s.poolStartDate);
+    if (!depart || enJourneeCivile(d) !== enJourneeCivile(depart)) d.setDate(d.getDate() + 1);
     return d;
   }
 

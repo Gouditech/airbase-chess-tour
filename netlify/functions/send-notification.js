@@ -297,7 +297,7 @@ exports.handler = async function (event) {
       if (!eligible.length)
         return { statusCode: 200, headers, body: JSON.stringify({ skipped: 'aucun abonne pour la categorie Match' }) };
 
-      const results = await sendToAll(eligible, tourName || 'Air Base Chess Tour', corpsSelonLangue, SUB_PATH, 'abct-resultat-' + Date.now(), SITE_URL);
+      const results = await sendToAll(eligible, '🏆 ' + (tourName || 'Air Base Chess Tour'), corpsSelonLangue, SUB_PATH, 'abct-resultat-' + Date.now(), SITE_URL);
       return { statusCode: 200, headers, body: JSON.stringify(results) };
     }
 

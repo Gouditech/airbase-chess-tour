@@ -199,6 +199,16 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
 </style>
 </head>
 <body>
+<!-- REPÈRE DU SITE DE TEST : une ligne orange en haut de l'écran, uniquement sur dev
+     (adresse « dev--… »). Script classique, hors module : visible dès le premier affichage,
+     même si Firebase tarde. Fixe et au-dessus de tout, sans décaler la page. -->
+<script>
+if (location.hostname.indexOf('dev--') === 0) {
+  var repereDev = document.createElement('div');
+  repereDev.style.cssText = 'position:fixed;top:0;left:0;right:0;height:4px;background:#E67E22;z-index:2147483647;pointer-events:none';
+  document.body.appendChild(repereDev);
+}
+</script>
 
 <div id="loading">
   <!-- Source posée ICI et non en JavaScript : le script est un module qui attend
@@ -439,9 +449,23 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
     </div>
     <div id="admin-notifs" style="display:none">
       <div class="card" style="margin-top:0">
+        <h2 id="rappel-ouverture-titre">♟ Annonce de début de ronde</h2>
+        <div id="rappel-ouverture-etat" style="font-size:12.5px;line-height:1.5;color:var(--dark);background:var(--gold-light);border-radius:8px;padding:8px 10px;margin-bottom:10px"></div>
+        <div id="rappel-ouverture-vide" style="display:none;font-size:13px;color:var(--gray)">Aucune ronde en cours.</div>
+        <div id="rappel-ouverture-zone">
+          <div class="titre-notif" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px"></div>
+          <textarea rows="6" id="rappel-ouverture-msg" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;line-height:1.5;min-height:120px;resize:vertical;white-space:pre-wrap"></textarea>
+          <div style="font-size:11.5px;color:var(--gray);margin-top:4px" id="rappel-ouverture-note">L'envoi automatique utilise le texte d'origine, pas tes retouches. Pour envoyer un texte retouché, utilise le bouton ci-dessous.</div>
+          <button class="btn btn-gray" style="margin-top:8px" onclick="confirmAction('envoyerAnnonceRonde')" id="rappel-ouverture-envoyer">📤 Envoyer à tous les abonnés</button>
+          <button class="btn btn-gray" style="margin-top:8px" onclick="copierRappelWhatsApp('ouverture')" id="rappel-ouverture-copier">📋 Copier pour WhatsApp</button>
+          <div id="rappel-ouverture-res" style="font-size:12px;margin-top:4px"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
         <h2 id="rappel-retards-titre">⚠️ Rappel des matchs en retard</h2>
         <div id="rappel-retards-vide" style="display:none;font-size:13px;color:var(--gray)">✅ Aucun match en retard.</div>
         <div id="rappel-retards-zone">
+          <div class="titre-notif" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px"></div>
           <textarea rows="8" id="rappel-retards-msg" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;line-height:1.5;min-height:160px;resize:vertical;white-space:pre-wrap"></textarea>
           <button class="btn btn-gray" style="margin-top:8px" onclick="confirmAction('envoyerRappelRetards')" id="rappel-retards-envoyer">📤 Envoyer à tous les abonnés</button>
           <button class="btn btn-gray" style="margin-top:8px" onclick="copierRappelWhatsApp('retards')" id="rappel-retards-copier">📋 Copier pour WhatsApp</button>
@@ -452,6 +476,7 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
         <h2 id="rappel-ronde-titre">⏳ Rappel de la ronde en cours</h2>
         <div id="rappel-ronde-vide" style="display:none;font-size:13px;color:var(--gray)">Aucun match en attente dans la ronde en cours.</div>
         <div id="rappel-ronde-zone">
+          <div class="titre-notif" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px"></div>
           <textarea rows="8" id="rappel-ronde-msg" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;line-height:1.5;min-height:160px;resize:vertical;white-space:pre-wrap"></textarea>
           <button class="btn btn-gray" style="margin-top:8px" onclick="confirmAction('envoyerRappelRonde')" id="rappel-ronde-envoyer">📤 Envoyer à tous les abonnés</button>
           <button class="btn btn-gray" style="margin-top:8px" onclick="copierRappelWhatsApp('ronde')" id="rappel-ronde-copier">📋 Copier pour WhatsApp</button>
@@ -461,6 +486,7 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
       <div class="card" style="margin-top:0">
         <h2 id="notif-admin-title">🔔 Annonce libre</h2>
         <div style="margin-bottom:12px">
+          <div class="titre-notif" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px"></div>
           <textarea maxlength="500" rows="5" id="notif-admin-msg" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;min-height:120px;resize:vertical" placeholder="Message de notification..."></textarea>
           <button class="btn btn-gray" style="margin-top:8px" onclick="confirmAction('sendPushToAll')" id="send-notif-btn">📤 Envoyer à tous les abonnés</button>
           <div id="notif-admin-msg-result" style="font-size:12px;margin-top:4px"></div>
@@ -504,6 +530,10 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
           <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:4px;padding:10px 12px;border:1px solid #eee;border-radius:8px">
             <input type="checkbox" id="auto-late-toggle" onchange="toggleAutoLateAlert()" style="width:18px;height:18px;flex-shrink:0">
             <label for="auto-late-toggle" style="font-size:13px;line-height:1.45">📅 <b>Alerte retard quotidienne</b> — pour toi seul.<br><span style="color:var(--gray);font-size:11.5px">Les joueurs ne reçoivent jamais cette alerte.</span></label>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:10px 12px;border:1px solid #eee;border-radius:8px">
+            <input type="checkbox" id="auto-round-toggle" onchange="toggleAutoRoundStart()" style="width:18px;height:18px;flex-shrink:0">
+            <label for="auto-round-toggle" id="auto-round-label" style="font-size:13px;line-height:1.45">♟ <b>Annonce de début de ronde</b> — à tous les joueurs, à 9h le lendemain de l'ouverture de chaque ronde.<br><span style="color:var(--gray);font-size:11.5px">Relis-la dans la rubrique « Annonce de début de ronde » : ronde, dates et date d'envoi y sont indiquées. Pas d'envoi si tu l'as déjà envoyée à la main. Suspendu en mode maintenance.</span></label>
           </div>
         </div>
         <div style="border-top:1px solid #eee;margin-top:8px;padding-top:12px">
@@ -1734,7 +1764,7 @@ const T = {
     presential:"Présentiel",
     notif_disable_btn:"🔕 Désactiver les notifications",
     late_msg:"Certains matchs sont en retard, jouez rapidement !",
-    pending_msg:"Certains matchs sont encore en attente, pense à organiser tes parties rapidement !",pending_msg_date:"La ronde se termine le {d}. Joue ton match avant la fin.",rappel_retards_titre:"⚠️ Rappel des matchs en retard",rappel_ronde_titre:"⏳ Rappel de la ronde en cours",rappel_retards_vide:"✅ Aucun match en retard.",rappel_ronde_vide:"Aucun match en attente dans la ronde en cours.",rappel_copier:"📋 Copier pour WhatsApp",rappel_copie:"✓ Copié ! Colle-le dans WhatsApp.",
+    pending_msg:"Certains matchs sont encore en attente, pense à organiser tes parties rapidement !",pending_msg_date:"La ronde se termine le {d}. Joue ton match avant la fin.",annonce_ouverte:"{r} ouverte jusqu'au {d}. Bon match à tous !",ronde_fin_msg:"{r} : se termine le {d}. Joue ton match avant la fin.",notif_titre_label:"Titre :",annonce_retards_de:"Certains matchs de la ronde {n} sont en retard :",annonce_retards_prec:"Certains matchs des rondes précédentes sont en retard :",annonce_deja:"✅ Annonce de la {r} déjà envoyée.",annonce_auto_off:"✋ Envoi automatique désactivé : envoie l'annonce à la main ci-dessous.",annonce_prevue:"🤖 {r} : envoi automatique prévu {d} à 9h. Vérifie la ronde et la date ci-dessous.",annonce_passee:"⚠️ La date d'envoi automatique de cette ronde est passée. Envoie l'annonce à la main si besoin.",late_count_1:"{n} match en retard",late_count_n:"{n} matchs en retard",rappel_retards_titre:"⚠️ Rappel des matchs en retard",rappel_ronde_titre:"⏳ Rappel de la ronde en cours",rappel_retards_vide:"✅ Aucun match en retard.",rappel_ronde_vide:"Aucun match en attente dans la ronde en cours.",rappel_copier:"📋 Copier pour WhatsApp",rappel_copie:"✓ Copié ! Colle-le dans WhatsApp.",
     notif_unsupported:"Notifications non supportées sur ce navigateur.",
     notif_denied:"Permission refusée. Ouvre les réglages du site (🔒 dans la barre d'adresse) → Autorisations → Notifications → Autoriser, puis recharge la page.",
     notif_denied_pwa:"Permission refusée. Va dans Paramètres de ton téléphone → Applications → ton navigateur → Notifications, et autorise ce site. Puis réouvre l'app.",notif_denied_ios:"Permission refusée. Va dans Réglages de ton iPhone → Notifications → « Chess Tour », et autorise-les. Si l'app n'y figure pas, retire-la de l'écran d'accueil et réinstalle-la depuis le site.",
@@ -1903,7 +1933,7 @@ const T = {
     color_choice:"wählt die Farbe",color_of:"Farbe von {n}",color_pick:"— Farbe wählen —",color_clear:"Farbe entfernen",color_skip_confirm:"Keine Farbe angegeben. Die Partie zählt in den Gesamtzahlen, aber nicht in der Aufschlüsselung Weiß/Schwarz. Trotzdem bestätigen?",
     presential:"Präsenz",
     late_msg:"Einige Partien sind verspätet, spiel bitte bald!",
-    pending_msg:"Einige Partien sind noch ausstehend, spiel bitte bald!",pending_msg_date:"Die Runde endet am {d}. Spiel deine Partie vor dem Ende.",rappel_retards_titre:"⚠️ Erinnerung: verspätete Partien",rappel_ronde_titre:"⏳ Erinnerung: laufende Runde",rappel_retards_vide:"✅ Keine verspätete Partie.",rappel_ronde_vide:"Keine offene Partie in der laufenden Runde.",rappel_copier:"📋 Für WhatsApp kopieren",rappel_copie:"✓ Kopiert! In WhatsApp einfügen.",
+    pending_msg:"Einige Partien sind noch ausstehend, spiel bitte bald!",pending_msg_date:"Die Runde endet am {d}. Spiel deine Partie vor dem Ende.",annonce_ouverte:"{r} offen bis {d}. Viel Erfolg allen!",ronde_fin_msg:"{r}: endet am {d}. Spiel deine Partie vor dem Ende.",notif_titre_label:"Titel:",annonce_retards_de:"Einige Partien der Runde {n} sind verspätet:",annonce_retards_prec:"Einige Partien früherer Runden sind verspätet:",annonce_deja:"✅ Ankündigung der {r} bereits gesendet.",annonce_auto_off:"✋ Automatischer Versand deaktiviert: sende die Ankündigung unten manuell.",annonce_prevue:"🤖 {r}: automatischer Versand geplant am {d} um 9 Uhr. Prüfe Runde und Datum unten.",annonce_passee:"⚠️ Das Datum für den automatischen Versand dieser Runde ist vorbei. Sende die Ankündigung bei Bedarf manuell.",late_count_1:"{n} verspätete Partie",late_count_n:"{n} verspätete Partien",rappel_retards_titre:"⚠️ Erinnerung: verspätete Partien",rappel_ronde_titre:"⏳ Erinnerung: laufende Runde",rappel_retards_vide:"✅ Keine verspätete Partie.",rappel_ronde_vide:"Keine offene Partie in der laufenden Runde.",rappel_copier:"📋 Für WhatsApp kopieren",rappel_copie:"✓ Kopiert! In WhatsApp einfügen.",
     notif_unsupported:"Benachrichtigungen nicht unterstützt.",
     notif_denied:"Berechtigung verweigert. Öffne die Website-Einstellungen (🔒 in der Adressleiste) → Berechtigungen → Benachrichtigungen → Zulassen, dann lade die Seite neu.",
     notif_denied_pwa:"Berechtigung verweigert. Gehe zu Einstellungen → Apps → dein Browser → Benachrichtigungen, und erlaube diese Seite. Dann öffne die App erneut.",notif_denied_ios:"Berechtigung verweigert. Gehe zu Einstellungen deines iPhones → Mitteilungen → « Chess Tour » und erlaube sie. Falls die App dort fehlt, entferne sie vom Home-Bildschirm und installiere sie erneut über die Website.",
@@ -2003,7 +2033,7 @@ const T = {
     color_choice:"chooses color",color_of:"Colour of {n}",color_pick:"— select colour —",color_clear:"Remove colour",color_skip_confirm:"No colour given. The game will count in the totals, but not in the White/Black breakdown. Confirm anyway?",
     presential:"In-person",
     late_msg:"Some matches are overdue, please play quickly!",
-    pending_msg:"Some matches are still pending, please organize your games quickly!",pending_msg_date:"The round ends on {d}. Play your match before the end.",rappel_retards_titre:"⚠️ Late matches reminder",rappel_ronde_titre:"⏳ Current round reminder",rappel_retards_vide:"✅ No late match.",rappel_ronde_vide:"No pending match in the current round.",rappel_copier:"📋 Copy for WhatsApp",rappel_copie:"✓ Copied! Paste it in WhatsApp.",
+    pending_msg:"Some matches are still pending, please organize your games quickly!",pending_msg_date:"The round ends on {d}. Play your match before the end.",annonce_ouverte:"{r} open until {d}. Good games, everyone!",ronde_fin_msg:"{r}: ends on {d}. Play your match before the end.",notif_titre_label:"Title:",annonce_retards_de:"Some matches of round {n} are late:",annonce_retards_prec:"Some matches of earlier rounds are late:",annonce_deja:"✅ {r} announcement already sent.",annonce_auto_off:"✋ Automatic sending is off: send the announcement manually below.",annonce_prevue:"🤖 {r}: automatic sending planned on {d} at 9am. Check the round and date below.",annonce_passee:"⚠️ The automatic sending date for this round has passed. Send the announcement manually if needed.",late_count_1:"{n} late match",late_count_n:"{n} late matches",rappel_retards_titre:"⚠️ Late matches reminder",rappel_ronde_titre:"⏳ Current round reminder",rappel_retards_vide:"✅ No late match.",rappel_ronde_vide:"No pending match in the current round.",rappel_copier:"📋 Copy for WhatsApp",rappel_copie:"✓ Copied! Paste it in WhatsApp.",
     notif_unsupported:"Notifications not supported on this browser.",
     notif_denied:"Permission denied. Open site settings (🔒 in address bar) → Permissions → Notifications → Allow, then reload the page.",
     notif_denied_pwa:"Permission denied. Go to your phone's Settings → Apps → your browser → Notifications, and allow this site. Then reopen the app.",notif_denied_ios:"Permission denied. Go to your iPhone's Settings → Notifications → « Chess Tour » and allow them. If the app isn't listed, remove it from your Home Screen and reinstall it from the site.",
@@ -2135,7 +2165,7 @@ const T = {
     color_choice:"sceglie il colore",color_of:"Colore di {n}",color_pick:"— scegliere il colore —",color_clear:"Rimuovere il colore",color_skip_confirm:"Nessun colore indicato. La partita conterà nei totali, ma non nel dettaglio Bianchi/Neri. Confermare lo stesso?",
     presential:"Presenza",
     late_msg:"Alcune partite sono in ritardo, giocare rapidamente!",
-    pending_msg:"Alcune partite sono ancora in attesa, organizza le tue partite rapidamente!",pending_msg_date:"Il turno termina il {d}. Gioca la tua partita prima della fine.",rappel_retards_titre:"⚠️ Promemoria partite in ritardo",rappel_ronde_titre:"⏳ Promemoria turno in corso",rappel_retards_vide:"✅ Nessuna partita in ritardo.",rappel_ronde_vide:"Nessuna partita in attesa nel turno in corso.",rappel_copier:"📋 Copia per WhatsApp",rappel_copie:"✓ Copiato! Incollalo in WhatsApp.",
+    pending_msg:"Alcune partite sono ancora in attesa, organizza le tue partite rapidamente!",pending_msg_date:"Il turno termina il {d}. Gioca la tua partita prima della fine.",annonce_ouverte:"{r} aperto fino al {d}. Buona partita a tutti!",ronde_fin_msg:"{r}: termina il {d}. Gioca la tua partita prima della fine.",notif_titre_label:"Titolo:",annonce_retards_de:"Alcune partite del turno {n} sono in ritardo:",annonce_retards_prec:"Alcune partite dei turni precedenti sono in ritardo:",annonce_deja:"✅ Annuncio del {r} già inviato.",annonce_auto_off:"✋ Invio automatico disattivato: invia l'annuncio manualmente qui sotto.",annonce_prevue:"🤖 {r}: invio automatico previsto {d} alle 9. Verifica turno e data qui sotto.",annonce_passee:"⚠️ La data di invio automatico di questo turno è passata. Invia l'annuncio manualmente se serve.",late_count_1:"{n} partita in ritardo",late_count_n:"{n} partite in ritardo",rappel_retards_titre:"⚠️ Promemoria partite in ritardo",rappel_ronde_titre:"⏳ Promemoria turno in corso",rappel_retards_vide:"✅ Nessuna partita in ritardo.",rappel_ronde_vide:"Nessuna partita in attesa nel turno in corso.",rappel_copier:"📋 Copia per WhatsApp",rappel_copie:"✓ Copiato! Incollalo in WhatsApp.",
     notif_unsupported:"Notifiche non supportate su questo browser.",
     notif_denied:"Autorizzazione negata. Apri le impostazioni del sito (🔒 nella barra degli indirizzi) → Autorizzazioni → Notifiche → Consenti, poi ricarica la pagina.",
     notif_denied_pwa:"Autorizzazione negata. Vai nelle Impostazioni del telefono → App → il tuo browser → Notifiche, e consenti questo sito. Poi riapri l'app.",notif_denied_ios:"Autorizzazione negata. Vai in Impostazioni del tuo iPhone → Notifiche → « Chess Tour » e consentile. Se l'app non compare, rimuovila dalla schermata Home e reinstallala dal sito.",
@@ -2382,6 +2412,8 @@ function applyTranslations() {
   setT('reset-finals-btn', 'reset_finals');
   setT('notif-admin-title', 'notif_admin_title');
   setT('rappel-retards-titre', 'rappel_retards_titre');
+  setT('rappel-ouverture-envoyer', 'send_notif_btn');
+  setT('rappel-ouverture-copier', 'rappel_copier');
   setT('rappel-ronde-titre', 'rappel_ronde_titre');
   setT('rappel-retards-vide', 'rappel_retards_vide');
   setT('rappel-ronde-vide', 'rappel_ronde_vide');
@@ -5788,6 +5820,7 @@ window.confirmAction = function(action,t1,t2,isScores) {
     sendPushToAll: t('confirm_send_notif_title'),
     envoyerRappelRetards: t('confirm_send_notif_title'),
     envoyerRappelRonde: t('confirm_send_notif_title'),
+    envoyerAnnonceRonde: t('confirm_send_notif_title'),
     resetSubscriptions: t('confirm_reset_subs_title')
   };
   const texts = {
@@ -5800,13 +5833,14 @@ window.confirmAction = function(action,t1,t2,isScores) {
     sendPushToAll: t('confirm_send_notif_text'),
     envoyerRappelRetards: t('confirm_send_notif_text'),
     envoyerRappelRonde: t('confirm_send_notif_text'),
+    envoyerAnnonceRonde: t('confirm_send_notif_text'),
     resetSubscriptions: t('confirm_reset_subs_text')
   };
   document.getElementById('confirm-title').textContent = titles[action] || t('confirm_reset_all_title');
   document.getElementById('confirm-text').textContent = texts[action] || t('confirm_reset_all_text');
   document.getElementById('confirm-ok-btn').textContent = t('confirm_ok');
   document.getElementById('confirm-cancel-btn').textContent = t('confirm_cancel');
-  document.getElementById('confirm-ok-btn').className = ['sendPushToAll','envoyerRappelRetards','envoyerRappelRonde'].includes(action) ? 'btn btn-gold' : 'btn btn-red';
+  document.getElementById('confirm-ok-btn').className = ['sendPushToAll','envoyerRappelRetards','envoyerRappelRonde','envoyerAnnonceRonde'].includes(action) ? 'btn btn-gold' : 'btn btn-red';
   document.getElementById('confirm-overlay').style.display='flex';
   document.getElementById('confirm-ok-btn').onclick=()=>{closeConfirm();window[action]();};
 };
@@ -5854,6 +5888,12 @@ window.toggleAutoNotify = async function() {
   if (!isAdmin) return;
   const current = state?.settings?.autoNotifyResults === true;
   await set(ref(db, 'settings/autoNotifyResults'), !current);
+};
+
+window.toggleAutoRoundStart = async function() {
+  if (!isAdmin) return;
+  const current = state?.settings?.autoNotifyRoundStart === true;
+  await set(ref(db, 'settings/autoNotifyRoundStart'), !current);
 };
 
 window.toggleAutoLateAlert = async function() {
@@ -6113,6 +6153,7 @@ function bandeauDates(debut, fin, enRetard) {
 // `type` 'ronde'   : les matchs de la ronde en cours, avec sa date limite.
 // Deux messages courts plutôt qu'un seul qui mélange tout : chacun a sa rubrique dans
 // Admin → Notifs. Renvoie '' quand il n'y a rien à rappeler.
+let infoAnnonce = null;   // ronde en cours : clé d'annonce, libellé, date d'ouverture
 function generateWhatsAppMsg(pourNotif, type) {
   const s = state?.settings || {};
   const gras = txt => pourNotif ? txt : '*' + txt + '*';
@@ -6156,11 +6197,10 @@ function generateWhatsAppMsg(pourNotif, type) {
   const civil = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const aujourdhui = civil(new Date());
   const fenetreOuverte = (m, isFinal) => {
+    // roundWindowStart donne déjà le LENDEMAIN de la fin de la ronde précédente (et le
+    // jour du départ pour la première) : une ronde est ouverte dès ce jour-là.
     const debut = roundWindowStart(m, isFinal);
-    if (!debut) return true;
-    const depart = ABCT_DATES.parseDateLocale(isFinal ? s.finalsStartDate : s.poolStartDate);
-    const premiereRonde = depart && civil(depart) === civil(debut);
-    return premiereRonde ? civil(debut) <= aujourdhui : civil(debut) < aujourdhui;
+    return !debut || civil(debut) <= aujourdhui;
   };
 
   // ── LA RONDE EN COURS, D'APRÈS LES DATES ──
@@ -6185,20 +6225,63 @@ function generateWhatsAppMsg(pourNotif, type) {
     ? echeance.toLocaleDateString(localeDates(), { day: 'numeric', month: 'long', year: 'numeric' })
     : null;
 
-  let msg = '🏆 ' + gras(tournamentName + ' — ' + libelleRonde) + '\n\n';
-
+  // ── RAPPEL DES RETARDS : LE MÊME TEXTE QUE L'ALERTE ADMIN ──
+  // Calqué sur l'alerte quotidienne envoyée à l'admin (late-check-core.js), sans
+  // « — Admin » : un compte, puis une ligne par match. PAS de ronde en cours dans le
+  // titre : elle laissait croire que les retards appartenaient à cette ronde. Chaque
+  // ligne dit à la place la ronde (ou le tour de finale) du match concerné.
+  // Notification : le nom du tournoi est déjà le titre de la notification, le texte
+  // commence donc directement par le compte. WhatsApp : nom du tournoi en tête, adresse
+  // du site en pied, puisqu'il n'y a ni titre ni lien.
   if (type === 'retards') {
-    if (!lateGames.length && !lateFinals.length) return '';
-    msg += t('late_msg') + "\n\n";
-    if (lateGames.length > 0) {
-      msg += "⚠️ " + gras("Matchs de poule en retard") + "\n\n";
-      msg += listeParGroupe(lateGames);
+    const n = lateGames.length + lateFinals.length;
+    if (!n) return '';
+    let r = pourNotif ? '' : '🏆 ' + gras(tournamentName) + '\n\n';
+    r += '⏰ ' + t(n > 1 ? 'late_count_n' : 'late_count_1').replace('{n}', n) + '\n';
+    // Rondes les plus anciennes d'abord : ce sont les retards les plus graves.
+    [...lateGames].sort((a, b) => (a.round || 0) - (b.round || 0) || String(a.group).localeCompare(String(b.group))).forEach(g => {
+      const ronde = typeof g.round === 'number' ? ' · ' + t('round_short') + ' ' + g.round : '';
+      r += '• ' + g.playerWhite + ' vs ' + g.playerBlack + ' (' + g.group + ronde + ')\n';
+    });
+    lateFinals.forEach(f => { r += '• ' + f.player1 + ' vs ' + f.player2 + ' (' + nomTour(f.round) + ')\n'; });
+    if (!pourNotif) r += `\n👉 ${url}`;
+    return r.trim();
+  }
+
+  // ── ANNONCE D'OUVERTURE DE RONDE ──
+  // Même texte que l'envoi automatique du serveur (round-start-core.js), qu'il faut
+  // modifier en même temps. Court exprès : sur iPhone, une notification repliée ne montre
+  // que ses premières lignes ; le titre et la 1re ligne portent l'essentiel.
+  infoAnnonce = repere ? {
+    cle: (phaseFinale ? 'finales-' : 'poules-') + repere.round,
+    libelle: libelleRonde,
+    debut: roundWindowStart(repere, phaseFinale)
+  } : null;
+  if (type === 'ouverture') {
+    if (!repere) return '';
+    const fin = echeance ? echeance.toLocaleDateString(localeDates(), { day: 'numeric', month: 'long' }) : '';
+    let r = pourNotif ? '' : '🏆 ' + gras(tournamentName) + '\n\n';
+    r += '♟ ' + t('annonce_ouverte').replace('{r}', () => libelleRonde).replace('{d}', () => fin);
+    const rondes = [...new Set(lateGames.map(g => g.round))];
+    if (lateGames.length + lateFinals.length) {
+      r += '\n⏰ ' + (rondes.length === 1 && !lateFinals.length
+        ? t('annonce_retards_de').replace('{n}', rondes[0])
+        : t('annonce_retards_prec'));
+      [...lateGames].sort((a, b) => (a.round || 0) - (b.round || 0) || String(a.group).localeCompare(String(b.group))).forEach(g => {
+        const detail = rondes.length > 1 ? g.group + ' · ' + t('round_short') + ' ' + g.round : g.group;
+        r += '\n• ' + g.playerWhite + ' vs ' + g.playerBlack + ' (' + detail + ')';
+      });
+      lateFinals.forEach(f => { r += '\n• ' + f.player1 + ' vs ' + f.player2 + ' (' + nomTour(f.round) + ')'; });
     }
-    if (lateFinals.length > 0) {
-      msg += "⚠️ " + gras("Matchs de finale en retard") + "\n\n";
-      msg += listeParGroupe(lateFinals);
-    }
-  } else {
+    if (!pourNotif) r += `\n\n👉 ${url}`;
+    return r;
+  }
+
+  // Notification : le titre (🏆 nom du tournoi) est déjà affiché à part, on ne le répète
+  // pas ; la 1re ligne, seule lisible sur iPhone replié, dit la ronde et sa fin.
+  // WhatsApp : pas de titre de notification, le nom du tournoi reste en tête.
+  let msg = pourNotif ? '' : '🏆 ' + gras(tournamentName) + '\n\n';
+  {
     // ── SEULEMENT LA RONDE EN COURS ──
     // Un match « en cours » est un match non joué dont la fenêtre de jeu est OUVERTE
     // aujourd'hui et dont l'échéance n'est pas passée (`dansRonde`) : les matchs en
@@ -6214,7 +6297,9 @@ function generateWhatsAppMsg(pourNotif, type) {
     if (!enCours.length) return '';
     // La date annoncée est l'échéance, DERNIER jour de la ronde (un match n'est en retard
     // que le lendemain) : « se termine le » le dit sans ambiguïté.
-    msg += "⏳ " + (echeanceTexte ? t('pending_msg_date').replace('{d}', () => echeanceTexte) : t('pending_msg')) + "\n\n";
+    msg += echeanceTexte
+      ? '♟ ' + t('ronde_fin_msg').replace('{r}', () => libelleRonde).replace('{d}', () => echeanceTexte) + '\n\n'
+      : '⏳ ' + t('pending_msg') + '\n\n';
     msg += listeParGroupe(enCours);
   }
 
@@ -6228,9 +6313,16 @@ function generateWhatsAppMsg(pourNotif, type) {
 // retouché. Le champ contient la version NOTIFICATION (texte brut, sans adresse) ;
 // « Copier pour WhatsApp » copie la version WhatsApp (gras, adresse du site), sauf si
 // le texte a été retouché : on copie alors exactement ce qui a été écrit.
-const RAPPELS = { retards: { auto: '' }, ronde: { auto: '' } };
+const RAPPELS = { retards: { auto: '' }, ronde: { auto: '' }, ouverture: { auto: '' } };
+const CLE_ANNONCE = IS_DEV ? 'roundAnnouncedDev' : 'roundAnnounced';
 function majRappels() {
-  ['retards', 'ronde'].forEach(type => {
+  majEtatAnnonce();
+  // Le titre d'une notification ne fait pas partie du texte modifiable : le téléphone
+  // l'affiche à part, en gras. On le montre au-dessus de chaque champ, tel qu'il partira
+  // (même construction que dans envoyerNotif).
+  const titre = '🏆 ' + (state?.settings?.name || 'Air Base Chess Tour');
+  document.querySelectorAll('#admin-notifs .titre-notif').forEach(el => { el.textContent = t('notif_titre_label') + ' ' + titre; });
+  ['retards', 'ronde', 'ouverture'].forEach(type => {
     const champ = document.getElementById('rappel-' + type + '-msg');
     const vide = document.getElementById('rappel-' + type + '-vide');
     const zone = document.getElementById('rappel-' + type + '-zone');
@@ -6259,6 +6351,39 @@ window.copierRappelWhatsApp = async function(type) {
   showMsg(sortie, t('rappel_copie'));
 };
 window.envoyerRappelRetards = () => envoyerNotif('rappel-retards-msg', 'rappel-retards-res');
+// Envoi manuel de l'annonce : on note la ronde comme annoncée, pour que l'envoi
+// automatique du lendemain 9h ne la renvoie pas une seconde fois.
+window.envoyerAnnonceRonde = async () => {
+  const cle = infoAnnonce?.cle;
+  const ok = await envoyerNotif('rappel-ouverture-msg', 'rappel-ouverture-res');
+  if (ok && cle) await set(ref(db, 'settings/' + CLE_ANNONCE), cle);
+};
+
+// Ligne d'état de l'annonce : quelle ronde, et ce que fera l'envoi automatique.
+// C'est ici que l'admin vérifie, avant 9h, que la ronde et les dates sont les bonnes.
+function majEtatAnnonce() {
+  const el = document.getElementById('rappel-ouverture-etat');
+  if (!el) return;
+  generateWhatsAppMsg(true, 'ouverture');          // met à jour infoAnnonce
+  const a = infoAnnonce;
+  if (!a) { el.textContent = ''; return; }
+  const long = d => d.toLocaleDateString(localeDates(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const civil = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let txt;
+  if (state?.settings?.[CLE_ANNONCE] === a.cle) {
+    txt = t('annonce_deja').replace('{r}', a.libelle);
+  } else if (state?.settings?.autoNotifyRoundStart !== true) {
+    txt = t('annonce_auto_off');
+  } else if (a.debut) {
+    const envoi = new Date(a.debut.getTime()); envoi.setDate(envoi.getDate() + 1);
+    txt = civil(envoi) >= civil(new Date())
+      ? t('annonce_prevue').replace('{r}', a.libelle).replace('{d}', long(envoi))
+      : t('annonce_passee');
+  } else {
+    txt = t('annonce_auto_off');
+  }
+  el.textContent = txt;
+}
 window.envoyerRappelRonde = () => envoyerNotif('rappel-ronde-msg', 'rappel-ronde-res');
 
 window.sendPushToAll = () => envoyerNotif('notif-admin-msg', 'notif-admin-msg-result');
@@ -6274,7 +6399,8 @@ async function envoyerNotif(idChamp, idSortie) {
 
   if (!count) { showMsg(idSortie, '0 abonné.', false); return; }
 
-  const title = state?.settings?.name || 'Air Base Chess Tour';
+  // 🏆 devant le nom : le titre est la seule ligne toujours visible d'une notification.
+  const title = '🏆 ' + (state?.settings?.name || 'Air Base Chess Tour');
 
   try {
     showMsg(idSortie, '📤 Envoi en cours...');
@@ -6293,6 +6419,7 @@ async function envoyerNotif(idChamp, idSortie) {
       const nettoyes = data.cleaned ? ' ' + t('notif_cleaned').replace('{n}', data.cleaned) : '';
       showMsg(idSortie, `${t('notif_sent')} ${data.success}/${count}.${nettoyes}${errMsg}`);
       msgEl.value = '';
+      return true;
     } else {
       showMsg(idSortie, t('notif_send_fail') + (data.error ? ' (' + data.error + ')' : ''), false, true);
     }
@@ -6378,6 +6505,7 @@ window.resetAll = async function() {
   fresh.settings.adminSubIdDev=prevSettings?.adminSubIdDev||null;
   fresh.settings.autoNotifyResults=prevSettings?.autoNotifyResults||false;
   fresh.settings.autoNotifyLateAlerts=prevSettings?.autoNotifyLateAlerts||false;
+  fresh.settings.autoNotifyRoundStart=prevSettings?.autoNotifyRoundStart||false;
   // Sans elle, l'époque retomberait à 0 et tous les appareils admin seraient déconnectés.
   fresh.settings.adminEpoque=prevSettings?.adminEpoque||null;
   // On écrit SECTION PAR SECTION, jamais à la racine.
@@ -7213,6 +7341,8 @@ function renderAdmin(){
     if (autoNotifCb) autoNotifCb.checked = state?.settings?.autoNotifyResults === true;
     const autoLateCb = document.getElementById('auto-late-toggle');
     if (autoLateCb) autoLateCb.checked = state?.settings?.autoNotifyLateAlerts === true;
+    const autoRoundCb = document.getElementById('auto-round-toggle');
+    if (autoRoundCb) autoRoundCb.checked = state?.settings?.autoNotifyRoundStart === true;
     renderAdminDeviceStatus();
     // Les deux rappels sont tenus à jour (retards, ronde en cours). L'annonce libre, elle,
     // n'est jamais pré-remplie : c'est le champ des messages écrits à la main.

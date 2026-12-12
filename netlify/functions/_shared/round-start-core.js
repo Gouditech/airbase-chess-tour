@@ -1,6 +1,6 @@
 // ── ANNONCE AUTOMATIQUE DU DÉBUT DE RONDE ──
 //
-// Chaque matin (voir round-start-daily.js), si une ronde commence AUJOURD'HUI, tous les
+// Chaque matin (voir round-start-daily.js), le LENDEMAIN de l'ouverture d'une ronde, tous les
 // abonnés « annonces officielles » reçoivent une notification : la ronde qui s'ouvre et sa
 // date de fin, puis les matchs encore en retard des rondes précédentes. Le premier jour
 // d'une ronde est justement le lendemain de l'échéance de la précédente, donc le premier
@@ -34,23 +34,21 @@ const TOURS = {
   'Quarts':     { fr: 'Quart de finale', de: 'Viertelfinale',        en: 'Quarter-final', it: 'Quarti di finale' }
 };
 
+// Court EXPRÈS : sur iPhone, une notification repliée ne montre que ses premières lignes.
+// Le titre (nom du tournoi) et la 1re ligne portent l'essentiel ; les retards suivent.
 const TXT = {
-  fr: { locale: 'fr-CH', ronde: 'Ronde', ouverte: (r, d) => `⏳ ${r} est ouverte. Elle se termine le ${d}.`,
-        laRonde: n => `La ronde ${n}`, retardsDe: n => `⏰ Certains matchs de la ronde ${n} sont en retard :`,
-        retardsPrec: '⏰ Certains matchs des rondes précédentes sont en retard :',
-        merci: 'Merci de les terminer rapidement.', fermer: 'Fermer' },
-  de: { locale: 'de-CH', ronde: 'Runde', ouverte: (r, d) => `⏳ ${r} ist eröffnet. Sie endet am ${d}.`,
-        laRonde: n => `Runde ${n}`, retardsDe: n => `⏰ Einige Partien der Runde ${n} sind verspätet:`,
-        retardsPrec: '⏰ Einige Partien früherer Runden sind verspätet:',
-        merci: 'Bitte spielt sie schnell zu Ende.', fermer: 'Schliessen' },
-  en: { locale: 'en-GB', ronde: 'Round', ouverte: (r, d) => `⏳ ${r} is open. It ends on ${d}.`,
-        laRonde: n => `Round ${n}`, retardsDe: n => `⏰ Some matches of round ${n} are late:`,
-        retardsPrec: '⏰ Some matches of earlier rounds are late:',
-        merci: 'Please finish them quickly.', fermer: 'Close' },
-  it: { locale: 'it-CH', ronde: 'Turno', ouverte: (r, d) => `⏳ ${r} è aperto. Termina il ${d}.`,
-        laRonde: n => `Il turno ${n}`, retardsDe: n => `⏰ Alcune partite del turno ${n} sono in ritardo:`,
-        retardsPrec: '⏰ Alcune partite dei turni precedenti sono in ritardo:',
-        merci: 'Finitele rapidamente, per favore.', fermer: 'Chiudi' }
+  fr: { locale: 'fr-CH', ronde: 'Ronde', ouverte: (r, d) => `♟ ${r} ouverte jusqu'au ${d}. Bon match à tous !`,
+        nomRonde: n => `Ronde ${n}`, retardsDe: n => `⏰ Certains matchs de la ronde ${n} sont en retard :`,
+        retardsPrec: '⏰ Certains matchs des rondes précédentes sont en retard :', fermer: 'Fermer' },
+  de: { locale: 'de-CH', ronde: 'Runde', ouverte: (r, d) => `♟ ${r} offen bis ${d}. Viel Erfolg allen!`,
+        nomRonde: n => `Runde ${n}`, retardsDe: n => `⏰ Einige Partien der Runde ${n} sind verspätet:`,
+        retardsPrec: '⏰ Einige Partien früherer Runden sind verspätet:', fermer: 'Schliessen' },
+  en: { locale: 'en-GB', ronde: 'Round', ouverte: (r, d) => `♟ ${r} open until ${d}. Good games, everyone!`,
+        nomRonde: n => `Round ${n}`, retardsDe: n => `⏰ Some matches of round ${n} are late:`,
+        retardsPrec: '⏰ Some matches of earlier rounds are late:', fermer: 'Close' },
+  it: { locale: 'it-CH', ronde: 'Turno', ouverte: (r, d) => `♟ ${r} aperto fino al ${d}. Buona partita a tutti!`,
+        nomRonde: n => `Turno ${n}`, retardsDe: n => `⏰ Alcune partite del turno ${n} sono in ritardo:`,
+        retardsPrec: '⏰ Alcune partite dei turni precedenti sono in ritardo:', fermer: 'Chiudi' }
 };
 const L = (lang) => TXT[lang] || TXT.fr;
 
@@ -64,8 +62,12 @@ function civil(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-// Construit le message (fonction de la langue) pour la ronde qui commence `aujourdhui`,
-// ou renvoie null s'il n'y en a pas. Exporté pour les tests.
+// Construit le message (fonction de la langue) pour la ronde dont l'annonce tombe
+// `aujourdhui`, ou renvoie null. L'annonce part le LENDEMAIN de l'ouverture : la veille
+// était la dernière journée de la ronde précédente, ses retards n'apparaissent que ce
+// jour-là, et l'admin a eu le temps de recevoir son alerte retard et de relire l'annonce
+// dans Admin → Notifs. Exporté pour les tests, et reproduit à l'identique par le site.
+function jourApres(d) { const x = new Date(d.getTime()); x.setDate(x.getDate() + 1); return x; }
 function construireAnnonce(settings, games, finals, aujourdhui) {
   const phaseFinale = settings.status === 'finals';
   if (settings.status !== 'playing' && !phaseFinale) return null;
@@ -75,7 +77,7 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
     : games.filter(g => typeof g.round === 'number');
   const ouvreAujourdhui = candidats.find(m => {
     const debut = roundWindowStart(m, phaseFinale, settings, finals);
-    return debut && civil(debut) === aujourdhui;
+    return debut && civil(jourApres(debut)) === aujourdhui;
   });
   if (!ouvreAujourdhui) return null;
 
@@ -94,12 +96,12 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
     const T = L(lang);
     const nomRonde = phaseFinale
       ? ((TOURS[ronde] || {})[lang] || (TOURS[ronde] || {}).fr || String(ronde))
-      : T.laRonde(ronde);
-    const date = fin ? fin.toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      : T.nomRonde(ronde);
+    const date = fin ? fin.toLocaleDateString(T.locale, { day: 'numeric', month: 'long' }) : '';
     let txt = T.ouverte(nomRonde, date);
     const n = retardsPoules.length + retardsFinales.length;
     if (n) {
-      txt += '\n\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
+      txt += '\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
         ? T.retardsDe(rondesEnRetard[0])
         : T.retardsPrec);
       retardsPoules.forEach(g => {
@@ -110,7 +112,6 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
         const tour = (TOURS[f.round] || {})[lang] || f.round;
         txt += `\n• ${f.player1} vs ${f.player2} (${tour})`;
       });
-      txt += '\n' + T.merci;
     }
     return txt;
   };

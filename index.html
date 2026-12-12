@@ -6264,7 +6264,7 @@ function generateWhatsAppMsg(pourNotif, type) {
     r += '♟ ' + t('annonce_ouverte').replace('{r}', () => libelleRonde).replace('{d}', () => fin);
     const rondes = [...new Set(lateGames.map(g => g.round))];
     if (lateGames.length + lateFinals.length) {
-      r += '\n⏰ ' + (rondes.length === 1 && !lateFinals.length
+      r += '\n\n⏰ ' + (rondes.length === 1 && !lateFinals.length
         ? t('annonce_retards_de').replace('{n}', rondes[0])
         : t('annonce_retards_prec'));
       [...lateGames].sort((a, b) => (a.round || 0) - (b.round || 0) || String(a.group).localeCompare(String(b.group))).forEach(g => {

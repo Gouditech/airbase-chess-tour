@@ -101,7 +101,8 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
     let txt = T.ouverte(nomRonde, date);
     const n = retardsPoules.length + retardsFinales.length;
     if (n) {
-      txt += '\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
+      // Ligne vide avant les retards : l'annonce et le rappel se lisent comme deux blocs.
+      txt += '\n\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
         ? T.retardsDe(rondesEnRetard[0])
         : T.retardsPrec);
       retardsPoules.forEach(g => {

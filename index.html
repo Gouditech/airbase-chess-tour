@@ -199,6 +199,16 @@ h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
 </style>
 </head>
 <body>
+<!-- REPÈRE DU SITE DE TEST : une ligne orange en haut de l'écran, uniquement sur dev
+     (adresse « dev--… »). Script classique, hors module : visible dès le premier affichage,
+     même si Firebase tarde. Fixe et au-dessus de tout, sans décaler la page. -->
+<script>
+if (location.hostname.indexOf('dev--') === 0) {
+  var repereDev = document.createElement('div');
+  repereDev.style.cssText = 'position:fixed;top:0;left:0;right:0;height:4px;background:#E67E22;z-index:2147483647;pointer-events:none';
+  document.body.appendChild(repereDev);
+}
+</script>
 
 <div id="loading">
   <!-- Source posée ICI et non en JavaScript : le script est un module qui attend

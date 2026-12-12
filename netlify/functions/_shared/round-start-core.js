@@ -153,7 +153,7 @@ async function runRoundStart(siteUrl, maintenant = new Date()) {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
         JSON.stringify({
-          title: settings.name || 'Air Base Chess Tour',
+          title: '🏆 ' + (settings.name || 'Air Base Chess Tour'),
           body: annonce.corps(lang),
           icon: '/icon-192.jpg',
           url: SITE_URL,

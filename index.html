@@ -6375,7 +6375,8 @@ async function envoyerNotif(idChamp, idSortie) {
 
   if (!count) { showMsg(idSortie, '0 abonné.', false); return; }
 
-  const title = state?.settings?.name || 'Air Base Chess Tour';
+  // 🏆 devant le nom : le titre est la seule ligne toujours visible d'une notification.
+  const title = '🏆 ' + (state?.settings?.name || 'Air Base Chess Tour');
 
   try {
     showMsg(idSortie, '📤 Envoi en cours...');

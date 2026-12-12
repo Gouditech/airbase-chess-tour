@@ -533,7 +533,7 @@ if (location.hostname.indexOf('dev--') === 0) {
           </div>
           <div style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:10px 12px;border:1px solid #eee;border-radius:8px">
             <input type="checkbox" id="auto-round-toggle" onchange="toggleAutoRoundStart()" style="width:18px;height:18px;flex-shrink:0">
-            <label for="auto-round-toggle" id="auto-round-label" style="font-size:13px;line-height:1.45">♟ <b>Annonce de début de ronde</b> — à tous les joueurs, à 9h le lendemain de l'ouverture de chaque ronde.<br><span style="color:var(--gray);font-size:11.5px">Relis-la dans la rubrique « Annonce de début de ronde » : ronde, dates et date d'envoi y sont indiquées. Pas d'envoi si tu l'as déjà envoyée à la main. Suspendu en mode maintenance.</span></label>
+            <label for="auto-round-toggle" id="auto-round-label" style="font-size:13px;line-height:1.45">♟ <b>Annonce de début de ronde</b> — à tous les joueurs, à 9h le jour d'ouverture de chaque ronde (lendemain de la fin de la précédente).<br><span style="color:var(--gray);font-size:11.5px">Relis-la dans la rubrique « Annonce de début de ronde » : ronde, dates et date d'envoi y sont indiquées. Pas d'envoi si tu l'as déjà envoyée à la main. Suspendu en mode maintenance.</span></label>
           </div>
         </div>
         <div style="border-top:1px solid #eee;margin-top:8px;padding-top:12px">
@@ -6298,7 +6298,7 @@ function generateWhatsAppMsg(pourNotif, type) {
     // La date annoncée est l'échéance, DERNIER jour de la ronde (un match n'est en retard
     // que le lendemain) : « se termine le » le dit sans ambiguïté.
     msg += echeanceTexte
-      ? '♟ ' + t('ronde_fin_msg').replace('{r}', () => libelleRonde).replace('{d}', () => echeanceTexte) + '\n\n'
+      ? '⏳ ' + t('ronde_fin_msg').replace('{r}', () => libelleRonde).replace('{d}', () => echeanceTexte) + '\n\n'
       : '⏳ ' + t('pending_msg') + '\n\n';
     msg += listeParGroupe(enCours);
   }
@@ -6375,7 +6375,8 @@ function majEtatAnnonce() {
   } else if (state?.settings?.autoNotifyRoundStart !== true) {
     txt = t('annonce_auto_off');
   } else if (a.debut) {
-    const envoi = new Date(a.debut.getTime()); envoi.setDate(envoi.getDate() + 1);
+    // Envoi le jour d'ouverture, lendemain de l'échéance de la ronde précédente.
+    const envoi = a.debut;
     txt = civil(envoi) >= civil(new Date())
       ? t('annonce_prevue').replace('{r}', a.libelle).replace('{d}', long(envoi))
       : t('annonce_passee');

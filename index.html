@@ -484,6 +484,15 @@ if (location.hostname.indexOf('dev--') === 0) {
         </div>
       </div>
       <div class="card" style="margin-top:0">
+        <h2 id="image-titre">🖼️ Images à partager</h2>
+        <div style="font-size:12px;color:var(--gray);line-height:1.5;margin-bottom:10px" id="image-aide">Une image aux couleurs du tournoi, à envoyer dans WhatsApp depuis le menu de partage du téléphone.</div>
+        <button class="btn btn-gray" onclick="partagerImage('classement')" id="image-classement-btn">📊 Classement en direct</button>
+        <div id="image-classement-res" style="font-size:12px;margin-top:4px"></div>
+        <button class="btn btn-gray" style="margin-top:8px" onclick="partagerImage('groupes')" id="image-groupes-btn">👥 Groupes</button>
+        <div id="image-groupes-res" style="font-size:12px;margin-top:4px"></div>
+        <img id="image-apercu" alt="" style="display:none;width:100%;margin-top:10px;border-radius:10px;border:1px solid #eee">
+      </div>
+      <div class="card" style="margin-top:0">
         <h2 id="notif-admin-title">🔔 Annonce libre</h2>
         <div style="margin-bottom:12px">
           <div class="titre-notif" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px"></div>
@@ -1764,7 +1773,7 @@ const T = {
     presential:"Présentiel",
     notif_disable_btn:"🔕 Désactiver les notifications",
     late_msg:"Certains matchs sont en retard, jouez rapidement !",
-    pending_msg:"Certains matchs sont encore en attente, pense à organiser tes parties rapidement !",pending_msg_date:"La ronde se termine le {d}. Joue ton match avant la fin.",annonce_ouverte:"{r} ouverte jusqu'au {d}. Bon match à tous !",annonce_bilan_auto:"✅ {r} : annonce envoyée automatiquement le {d} à {h}, reçue par {n} appareil(s).",annonce_bilan_manuel:"✅ {r} : annonce envoyée à la main le {d} à {h}, reçue par {n} appareil(s).",annonce_bilan_echecs:"{n} envoi(s) en échec.",ronde_fin_msg:"{r} : se termine le {d}. Joue ton match avant la fin.",notif_titre_label:"Titre :",annonce_retards_de:"Certains matchs de la ronde {n} sont en retard :",annonce_retards_prec:"Certains matchs des rondes précédentes sont en retard :",annonce_deja:"✅ Annonce de la {r} déjà envoyée.",annonce_auto_off:"✋ Envoi automatique désactivé : envoie l'annonce à la main ci-dessous.",annonce_prevue:"🤖 {r} : envoi automatique prévu {d} à 9h. Vérifie la ronde et la date ci-dessous.",annonce_passee:"⚠️ La date d'envoi automatique de cette ronde est passée. Envoie l'annonce à la main si besoin.",late_count_1:"{n} match en retard",late_count_n:"{n} matchs en retard",rappel_retards_titre:"⚠️ Rappel des matchs en retard",rappel_ronde_titre:"⏳ Rappel de la ronde en cours",rappel_retards_vide:"✅ Aucun match en retard.",rappel_ronde_vide:"Aucun match en attente dans la ronde en cours.",rappel_copier:"📋 Copier pour WhatsApp",rappel_copie:"✓ Copié ! Colle-le dans WhatsApp.",
+    pending_msg:"Certains matchs sont encore en attente, pense à organiser tes parties rapidement !",pending_msg_date:"La ronde se termine le {d}. Joue ton match avant la fin.",annonce_ouverte:"{r} ouverte jusqu'au {d}. Bon match à tous !",image_titre:"🖼️ Images à partager",image_edition:"{n}e édition · {a}",image_aide:"Une image aux couleurs du tournoi, à envoyer dans WhatsApp depuis le menu de partage du téléphone.",image_classement:"📊 Classement en direct",image_groupes:"👥 Groupes",image_vide:"Rien à montrer : aucun groupe ni match pour l'instant.",image_partagee:"✓ Image partagée.",image_echec:"Partage impossible. Réessaie.",image_telechargee:"✓ Image téléchargée : envoie-la depuis ta galerie ou ton dossier.",annonce_bilan_auto:"✅ {r} : annonce envoyée automatiquement le {d} à {h}, reçue par {n} appareil(s).",annonce_bilan_manuel:"✅ {r} : annonce envoyée à la main le {d} à {h}, reçue par {n} appareil(s).",annonce_bilan_echecs:"{n} envoi(s) en échec.",ronde_fin_msg:"{r} : se termine le {d}. Joue ton match avant la fin.",notif_titre_label:"Titre :",annonce_retards_de:"Certains matchs de la ronde {n} sont en retard :",annonce_retards_prec:"Certains matchs des rondes précédentes sont en retard :",annonce_deja:"✅ Annonce de la {r} déjà envoyée.",annonce_auto_off:"✋ Envoi automatique désactivé : envoie l'annonce à la main ci-dessous.",annonce_prevue:"🤖 {r} : envoi automatique prévu {d} à 9h. Vérifie la ronde et la date ci-dessous.",annonce_passee:"⚠️ La date d'envoi automatique de cette ronde est passée. Envoie l'annonce à la main si besoin.",late_count_1:"{n} match en retard",late_count_n:"{n} matchs en retard",rappel_retards_titre:"⚠️ Rappel des matchs en retard",rappel_ronde_titre:"⏳ Rappel de la ronde en cours",rappel_retards_vide:"✅ Aucun match en retard.",rappel_ronde_vide:"Aucun match en attente dans la ronde en cours.",rappel_copier:"📋 Copier pour WhatsApp",rappel_copie:"✓ Copié ! Colle-le dans WhatsApp.",
     notif_unsupported:"Notifications non supportées sur ce navigateur.",
     notif_denied:"Permission refusée. Ouvre les réglages du site (🔒 dans la barre d'adresse) → Autorisations → Notifications → Autoriser, puis recharge la page.",
     notif_denied_pwa:"Permission refusée. Va dans Paramètres de ton téléphone → Applications → ton navigateur → Notifications, et autorise ce site. Puis réouvre l'app.",notif_denied_ios:"Permission refusée. Va dans Réglages de ton iPhone → Notifications → « Chess Tour », et autorise-les. Si l'app n'y figure pas, retire-la de l'écran d'accueil et réinstalle-la depuis le site.",
@@ -1933,7 +1942,7 @@ const T = {
     color_choice:"wählt die Farbe",color_of:"Farbe von {n}",color_pick:"— Farbe wählen —",color_clear:"Farbe entfernen",color_skip_confirm:"Keine Farbe angegeben. Die Partie zählt in den Gesamtzahlen, aber nicht in der Aufschlüsselung Weiß/Schwarz. Trotzdem bestätigen?",
     presential:"Präsenz",
     late_msg:"Einige Partien sind verspätet, spiel bitte bald!",
-    pending_msg:"Einige Partien sind noch ausstehend, spiel bitte bald!",pending_msg_date:"Die Runde endet am {d}. Spiel deine Partie vor dem Ende.",annonce_ouverte:"{r} offen bis {d}. Viel Erfolg allen!",annonce_bilan_auto:"✅ {r}: Ankündigung automatisch gesendet am {d} um {h}, empfangen von {n} Gerät(en).",annonce_bilan_manuel:"✅ {r}: Ankündigung manuell gesendet am {d} um {h}, empfangen von {n} Gerät(en).",annonce_bilan_echecs:"{n} Versand/Versände fehlgeschlagen.",ronde_fin_msg:"{r}: endet am {d}. Spiel deine Partie vor dem Ende.",notif_titre_label:"Titel:",annonce_retards_de:"Einige Partien der Runde {n} sind verspätet:",annonce_retards_prec:"Einige Partien früherer Runden sind verspätet:",annonce_deja:"✅ Ankündigung der {r} bereits gesendet.",annonce_auto_off:"✋ Automatischer Versand deaktiviert: sende die Ankündigung unten manuell.",annonce_prevue:"🤖 {r}: automatischer Versand geplant am {d} um 9 Uhr. Prüfe Runde und Datum unten.",annonce_passee:"⚠️ Das Datum für den automatischen Versand dieser Runde ist vorbei. Sende die Ankündigung bei Bedarf manuell.",late_count_1:"{n} verspätete Partie",late_count_n:"{n} verspätete Partien",rappel_retards_titre:"⚠️ Erinnerung: verspätete Partien",rappel_ronde_titre:"⏳ Erinnerung: laufende Runde",rappel_retards_vide:"✅ Keine verspätete Partie.",rappel_ronde_vide:"Keine offene Partie in der laufenden Runde.",rappel_copier:"📋 Für WhatsApp kopieren",rappel_copie:"✓ Kopiert! In WhatsApp einfügen.",
+    pending_msg:"Einige Partien sind noch ausstehend, spiel bitte bald!",pending_msg_date:"Die Runde endet am {d}. Spiel deine Partie vor dem Ende.",annonce_ouverte:"{r} offen bis {d}. Viel Erfolg allen!",image_titre:"🖼️ Bilder zum Teilen",image_edition:"{n}. Ausgabe · {a}",image_aide:"Ein Bild in den Turnierfarben, über das Teilen-Menü des Handys an WhatsApp zu senden.",image_classement:"📊 Live-Rangliste",image_groupes:"👥 Gruppen",image_vide:"Nichts zu zeigen: noch keine Gruppen oder Partien.",image_partagee:"✓ Bild geteilt.",image_echec:"Teilen nicht möglich. Versuche es erneut.",image_telechargee:"✓ Bild heruntergeladen: sende es aus der Galerie oder dem Ordner.",annonce_bilan_auto:"✅ {r}: Ankündigung automatisch gesendet am {d} um {h}, empfangen von {n} Gerät(en).",annonce_bilan_manuel:"✅ {r}: Ankündigung manuell gesendet am {d} um {h}, empfangen von {n} Gerät(en).",annonce_bilan_echecs:"{n} Versand/Versände fehlgeschlagen.",ronde_fin_msg:"{r}: endet am {d}. Spiel deine Partie vor dem Ende.",notif_titre_label:"Titel:",annonce_retards_de:"Einige Partien der Runde {n} sind verspätet:",annonce_retards_prec:"Einige Partien früherer Runden sind verspätet:",annonce_deja:"✅ Ankündigung der {r} bereits gesendet.",annonce_auto_off:"✋ Automatischer Versand deaktiviert: sende die Ankündigung unten manuell.",annonce_prevue:"🤖 {r}: automatischer Versand geplant am {d} um 9 Uhr. Prüfe Runde und Datum unten.",annonce_passee:"⚠️ Das Datum für den automatischen Versand dieser Runde ist vorbei. Sende die Ankündigung bei Bedarf manuell.",late_count_1:"{n} verspätete Partie",late_count_n:"{n} verspätete Partien",rappel_retards_titre:"⚠️ Erinnerung: verspätete Partien",rappel_ronde_titre:"⏳ Erinnerung: laufende Runde",rappel_retards_vide:"✅ Keine verspätete Partie.",rappel_ronde_vide:"Keine offene Partie in der laufenden Runde.",rappel_copier:"📋 Für WhatsApp kopieren",rappel_copie:"✓ Kopiert! In WhatsApp einfügen.",
     notif_unsupported:"Benachrichtigungen nicht unterstützt.",
     notif_denied:"Berechtigung verweigert. Öffne die Website-Einstellungen (🔒 in der Adressleiste) → Berechtigungen → Benachrichtigungen → Zulassen, dann lade die Seite neu.",
     notif_denied_pwa:"Berechtigung verweigert. Gehe zu Einstellungen → Apps → dein Browser → Benachrichtigungen, und erlaube diese Seite. Dann öffne die App erneut.",notif_denied_ios:"Berechtigung verweigert. Gehe zu Einstellungen deines iPhones → Mitteilungen → « Chess Tour » und erlaube sie. Falls die App dort fehlt, entferne sie vom Home-Bildschirm und installiere sie erneut über die Website.",
@@ -2033,7 +2042,7 @@ const T = {
     color_choice:"chooses color",color_of:"Colour of {n}",color_pick:"— select colour —",color_clear:"Remove colour",color_skip_confirm:"No colour given. The game will count in the totals, but not in the White/Black breakdown. Confirm anyway?",
     presential:"In-person",
     late_msg:"Some matches are overdue, please play quickly!",
-    pending_msg:"Some matches are still pending, please organize your games quickly!",pending_msg_date:"The round ends on {d}. Play your match before the end.",annonce_ouverte:"{r} open until {d}. Good games, everyone!",annonce_bilan_auto:"✅ {r}: announcement sent automatically on {d} at {h}, received by {n} device(s).",annonce_bilan_manuel:"✅ {r}: announcement sent manually on {d} at {h}, received by {n} device(s).",annonce_bilan_echecs:"{n} failed send(s).",ronde_fin_msg:"{r}: ends on {d}. Play your match before the end.",notif_titre_label:"Title:",annonce_retards_de:"Some matches of round {n} are late:",annonce_retards_prec:"Some matches of earlier rounds are late:",annonce_deja:"✅ {r} announcement already sent.",annonce_auto_off:"✋ Automatic sending is off: send the announcement manually below.",annonce_prevue:"🤖 {r}: automatic sending planned on {d} at 9am. Check the round and date below.",annonce_passee:"⚠️ The automatic sending date for this round has passed. Send the announcement manually if needed.",late_count_1:"{n} late match",late_count_n:"{n} late matches",rappel_retards_titre:"⚠️ Late matches reminder",rappel_ronde_titre:"⏳ Current round reminder",rappel_retards_vide:"✅ No late match.",rappel_ronde_vide:"No pending match in the current round.",rappel_copier:"📋 Copy for WhatsApp",rappel_copie:"✓ Copied! Paste it in WhatsApp.",
+    pending_msg:"Some matches are still pending, please organize your games quickly!",pending_msg_date:"The round ends on {d}. Play your match before the end.",annonce_ouverte:"{r} open until {d}. Good games, everyone!",image_titre:"🖼️ Images to share",image_edition:"Edition {n} · {a}",image_aide:"An image in the tournament colours, to send to WhatsApp from the phone's share menu.",image_classement:"📊 Live ranking",image_groupes:"👥 Groups",image_vide:"Nothing to show yet: no groups or matches.",image_partagee:"✓ Image shared.",image_echec:"Sharing failed. Try again.",image_telechargee:"✓ Image downloaded: send it from your gallery or folder.",annonce_bilan_auto:"✅ {r}: announcement sent automatically on {d} at {h}, received by {n} device(s).",annonce_bilan_manuel:"✅ {r}: announcement sent manually on {d} at {h}, received by {n} device(s).",annonce_bilan_echecs:"{n} failed send(s).",ronde_fin_msg:"{r}: ends on {d}. Play your match before the end.",notif_titre_label:"Title:",annonce_retards_de:"Some matches of round {n} are late:",annonce_retards_prec:"Some matches of earlier rounds are late:",annonce_deja:"✅ {r} announcement already sent.",annonce_auto_off:"✋ Automatic sending is off: send the announcement manually below.",annonce_prevue:"🤖 {r}: automatic sending planned on {d} at 9am. Check the round and date below.",annonce_passee:"⚠️ The automatic sending date for this round has passed. Send the announcement manually if needed.",late_count_1:"{n} late match",late_count_n:"{n} late matches",rappel_retards_titre:"⚠️ Late matches reminder",rappel_ronde_titre:"⏳ Current round reminder",rappel_retards_vide:"✅ No late match.",rappel_ronde_vide:"No pending match in the current round.",rappel_copier:"📋 Copy for WhatsApp",rappel_copie:"✓ Copied! Paste it in WhatsApp.",
     notif_unsupported:"Notifications not supported on this browser.",
     notif_denied:"Permission denied. Open site settings (🔒 in address bar) → Permissions → Notifications → Allow, then reload the page.",
     notif_denied_pwa:"Permission denied. Go to your phone's Settings → Apps → your browser → Notifications, and allow this site. Then reopen the app.",notif_denied_ios:"Permission denied. Go to your iPhone's Settings → Notifications → « Chess Tour » and allow them. If the app isn't listed, remove it from your Home Screen and reinstall it from the site.",
@@ -2165,7 +2174,7 @@ const T = {
     color_choice:"sceglie il colore",color_of:"Colore di {n}",color_pick:"— scegliere il colore —",color_clear:"Rimuovere il colore",color_skip_confirm:"Nessun colore indicato. La partita conterà nei totali, ma non nel dettaglio Bianchi/Neri. Confermare lo stesso?",
     presential:"Presenza",
     late_msg:"Alcune partite sono in ritardo, giocare rapidamente!",
-    pending_msg:"Alcune partite sono ancora in attesa, organizza le tue partite rapidamente!",pending_msg_date:"Il turno termina il {d}. Gioca la tua partita prima della fine.",annonce_ouverte:"{r} aperto fino al {d}. Buona partita a tutti!",annonce_bilan_auto:"✅ {r}: annuncio inviato automaticamente {d} alle {h}, ricevuto da {n} dispositivo/i.",annonce_bilan_manuel:"✅ {r}: annuncio inviato a mano {d} alle {h}, ricevuto da {n} dispositivo/i.",annonce_bilan_echecs:"{n} invio/i non riuscito/i.",ronde_fin_msg:"{r}: termina il {d}. Gioca la tua partita prima della fine.",notif_titre_label:"Titolo:",annonce_retards_de:"Alcune partite del turno {n} sono in ritardo:",annonce_retards_prec:"Alcune partite dei turni precedenti sono in ritardo:",annonce_deja:"✅ Annuncio del {r} già inviato.",annonce_auto_off:"✋ Invio automatico disattivato: invia l'annuncio manualmente qui sotto.",annonce_prevue:"🤖 {r}: invio automatico previsto {d} alle 9. Verifica turno e data qui sotto.",annonce_passee:"⚠️ La data di invio automatico di questo turno è passata. Invia l'annuncio manualmente se serve.",late_count_1:"{n} partita in ritardo",late_count_n:"{n} partite in ritardo",rappel_retards_titre:"⚠️ Promemoria partite in ritardo",rappel_ronde_titre:"⏳ Promemoria turno in corso",rappel_retards_vide:"✅ Nessuna partita in ritardo.",rappel_ronde_vide:"Nessuna partita in attesa nel turno in corso.",rappel_copier:"📋 Copia per WhatsApp",rappel_copie:"✓ Copiato! Incollalo in WhatsApp.",
+    pending_msg:"Alcune partite sono ancora in attesa, organizza le tue partite rapidamente!",pending_msg_date:"Il turno termina il {d}. Gioca la tua partita prima della fine.",annonce_ouverte:"{r} aperto fino al {d}. Buona partita a tutti!",image_titre:"🖼️ Immagini da condividere",image_edition:"{n}ª edizione · {a}",image_aide:"Un'immagine nei colori del torneo, da inviare su WhatsApp dal menu di condivisione del telefono.",image_classement:"📊 Classifica in diretta",image_groupes:"👥 Gironi",image_vide:"Niente da mostrare: ancora nessun girone o partita.",image_partagee:"✓ Immagine condivisa.",image_echec:"Condivisione non riuscita. Riprova.",image_telechargee:"✓ Immagine scaricata: inviala dalla galleria o dalla cartella.",annonce_bilan_auto:"✅ {r}: annuncio inviato automaticamente {d} alle {h}, ricevuto da {n} dispositivo/i.",annonce_bilan_manuel:"✅ {r}: annuncio inviato a mano {d} alle {h}, ricevuto da {n} dispositivo/i.",annonce_bilan_echecs:"{n} invio/i non riuscito/i.",ronde_fin_msg:"{r}: termina il {d}. Gioca la tua partita prima della fine.",notif_titre_label:"Titolo:",annonce_retards_de:"Alcune partite del turno {n} sono in ritardo:",annonce_retards_prec:"Alcune partite dei turni precedenti sono in ritardo:",annonce_deja:"✅ Annuncio del {r} già inviato.",annonce_auto_off:"✋ Invio automatico disattivato: invia l'annuncio manualmente qui sotto.",annonce_prevue:"🤖 {r}: invio automatico previsto {d} alle 9. Verifica turno e data qui sotto.",annonce_passee:"⚠️ La data di invio automatico di questo turno è passata. Invia l'annuncio manualmente se serve.",late_count_1:"{n} partita in ritardo",late_count_n:"{n} partite in ritardo",rappel_retards_titre:"⚠️ Promemoria partite in ritardo",rappel_ronde_titre:"⏳ Promemoria turno in corso",rappel_retards_vide:"✅ Nessuna partita in ritardo.",rappel_ronde_vide:"Nessuna partita in attesa nel turno in corso.",rappel_copier:"📋 Copia per WhatsApp",rappel_copie:"✓ Copiato! Incollalo in WhatsApp.",
     notif_unsupported:"Notifiche non supportate su questo browser.",
     notif_denied:"Autorizzazione negata. Apri le impostazioni del sito (🔒 nella barra degli indirizzi) → Autorizzazioni → Notifiche → Consenti, poi ricarica la pagina.",
     notif_denied_pwa:"Autorizzazione negata. Vai nelle Impostazioni del telefono → App → il tuo browser → Notifiche, e consenti questo sito. Poi riapri l'app.",notif_denied_ios:"Autorizzazione negata. Vai in Impostazioni del tuo iPhone → Notifiche → « Chess Tour » e consentile. Se l'app non compare, rimuovila dalla schermata Home e reinstallala dal sito.",
@@ -2412,6 +2421,10 @@ function applyTranslations() {
   setT('reset-finals-btn', 'reset_finals');
   setT('notif-admin-title', 'notif_admin_title');
   setT('rappel-retards-titre', 'rappel_retards_titre');
+  setT('image-titre', 'image_titre');
+  setT('image-aide', 'image_aide');
+  setT('image-classement-btn', 'image_classement');
+  setT('image-groupes-btn', 'image_groupes');
   setT('rappel-ouverture-envoyer', 'send_notif_btn');
   setT('rappel-ouverture-copier', 'rappel_copier');
   setT('rappel-ronde-titre', 'rappel_ronde_titre');
@@ -2981,20 +2994,9 @@ function lignePalmares(e, surligne, medailles = true) {
 // ── CLASSEMENT GÉNÉRAL EN DIRECT ──
 // Section propre dans l'onglet Infos, indépendante du palmarès : il s'agit du tournoi
 // en cours, pas d'un historique.
-function renderLiveRanking() {
-  const el = document.getElementById('live-ranking-content');
-  if (!el) return;
-  const finalesLancees = ['finals','finished'].includes(state?.settings?.status);
-  const recherche = '';
-  const correspond = () => false;
-  const titre = document.getElementById('info-ranking-title');
-  if (titre) titre.textContent = t('live_rank_title');
-
-  if (!getGames().length) {
-    el.innerHTML = `<div style="color:var(--gray);font-size:12px;text-align:center;padding:8px">${t('palmares_no_result_yet')}</div>`;
-    return;
-  }
-
+// Ordre du classement en direct et nombre de qualifiés. Partagé entre la page Infos et
+// l'image à partager (Admin → Notifs) : les deux doivent montrer exactement le même ordre.
+function ordreClassementLive(finalesLancees) {
   const standings = computeStandings();
   let nbQualifies = state?.settings?.finalistsCount || 8;
   // TOUS les joueurs dans l'ordre de qualification, pas seulement les qualifiés :
@@ -3026,6 +3028,24 @@ function renderLiveRanking() {
       nbQualifies = dedans.length;
     }
   }
+  return { tous, nbQualifies };
+}
+
+function renderLiveRanking() {
+  const el = document.getElementById('live-ranking-content');
+  if (!el) return;
+  const finalesLancees = ['finals','finished'].includes(state?.settings?.status);
+  const recherche = '';
+  const correspond = () => false;
+  const titre = document.getElementById('info-ranking-title');
+  if (titre) titre.textContent = t('live_rank_title');
+
+  if (!getGames().length) {
+    el.innerHTML = `<div style="color:var(--gray);font-size:12px;text-align:center;padding:8px">${t('palmares_no_result_yet')}</div>`;
+    return;
+  }
+
+  let { tous, nbQualifies } = ordreClassementLive(finalesLancees);
   const noms = {}, seedMap = {};
   getPlayers().forEach(p => {
     noms[p.nickname] = p.name || null;
@@ -6307,6 +6327,194 @@ function generateWhatsAppMsg(pourNotif, type) {
   msg += 'Fair-play et bonne chance à tous ! ♟';
   return msg;
 }
+
+// ── IMAGES À PARTAGER (Admin → Notifs) ──
+// Le classement en direct et les groupes, dessinés en PNG aux couleurs du tournoi, puis
+// confiés au menu de partage du téléphone (WhatsApp en tête). Aucun service extérieur :
+// tout est dessiné ici, sur un canvas. Sans partage de fichiers (ordinateur), l'image est
+// téléchargée. Largeur 1080 px : la taille que WhatsApp affiche nettement sans recadrer.
+const IMG = { L: 1080, marge: 48, or: '#C5A55A', orPale: '#EDE0C0', encreDate: '#8A6D2F',
+  noir: '#1B1B1B', fond: '#F7F6F3', gris: '#888888', police: '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' };
+
+function imgPolice(taille, gras) { return (gras ? '700 ' : '400 ') + taille + 'px ' + IMG.police; }
+// Coupe un texte trop long avec « … » pour qu'il tienne dans `max` pixels.
+function imgCouper(ctx, txt, max) {
+  txt = String(txt || '');
+  if (ctx.measureText(txt).width <= max) return txt;
+  while (txt.length > 1 && ctx.measureText(txt + '…').width > max) txt = txt.slice(0, -1);
+  return txt + '…';
+}
+function imgChargerLogo() {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = LOGO; });
+}
+// En-tête sombre commun aux deux images : logo, nom du tournoi, sous-titre et date.
+function imgEntete(ctx, logo, sousTitre) {
+  ctx.fillStyle = IMG.noir; ctx.fillRect(0, 0, IMG.L, 220);
+  if (logo) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(IMG.marge, 40, 140, 140, 24); ctx.clip();
+    ctx.fillStyle = '#fff'; ctx.fillRect(IMG.marge, 40, 140, 140);
+    ctx.drawImage(logo, IMG.marge + 6, 46, 128, 128); ctx.restore();
+  }
+  const x = IMG.marge + 172;
+  ctx.fillStyle = '#fff'; ctx.font = imgPolice(46, true); ctx.textBaseline = 'alphabetic';
+  ctx.fillText(imgCouper(ctx, '🏆 ' + (state?.settings?.name || 'Air Base Chess Tour'), IMG.L - x - IMG.marge), x, 104);
+  // L'édition : son numéro (éditions du palmarès + celle-ci) et l'année de son départ.
+  const nbPassees = Object.keys(state?.palmares || {}).length;
+  const annee = (state?.settings?.poolStartDate || '').slice(0, 4) || String(new Date().getFullYear());
+  ctx.fillStyle = '#ddd'; ctx.font = imgPolice(26);
+  ctx.fillText(t('image_edition').replace('{n}', nbPassees + 1).replace('{a}', annee), x, 142);
+  ctx.fillStyle = IMG.or; ctx.font = imgPolice(32, true);
+  ctx.fillText(sousTitre, x, 184);
+  ctx.fillStyle = '#aaa'; ctx.font = imgPolice(20);
+  ctx.textAlign = 'right';
+  ctx.fillText(new Date().toLocaleDateString(localeDates(), { day: 'numeric', month: 'long', year: 'numeric' }), IMG.L - IMG.marge, 184);
+  ctx.textAlign = 'left';
+}
+function imgPied(ctx, y) {
+  ctx.fillStyle = IMG.gris; ctx.font = imgPolice(22); ctx.textAlign = 'center';
+  ctx.fillText('airbasechesstour.netlify.app', IMG.L / 2, y);
+  ctx.textAlign = 'left';
+}
+// Barre de séparation dorée avec son libellé centré, comme sur la page.
+function imgSeparateur(ctx, y, texte) {
+  texte = texte.replace(/^—\s*|\s*—$/g, '');   // les traits dorés remplacent les tirets de la page
+  ctx.font = imgPolice(22, true);
+  const w = ctx.measureText(texte).width;
+  ctx.fillStyle = IMG.or; ctx.textAlign = 'center'; ctx.fillText(texte, IMG.L / 2, y + 8);
+  ctx.textAlign = 'left'; ctx.fillRect(IMG.marge, y, IMG.L / 2 - w / 2 - IMG.marge - 18, 3);
+  ctx.fillRect(IMG.L / 2 + w / 2 + 18, y, IMG.L / 2 - w / 2 - IMG.marge - 18, 3);
+}
+
+async function dessinerClassement() {
+  const finalesLancees = ['finals', 'finished'].includes(state?.settings?.status);
+  const { tous, nbQualifies } = ordreClassementLive(finalesLancees);
+  if (!tous.length) return null;
+  const noms = {}; getPlayers().forEach(p => { noms[p.nickname] = p.name || null; });
+  const direct = entreeDirecte(tous.slice(0, nbQualifies));
+  const LIGNE = 74, debut = 290;
+  const nbSep = (direct.nb > 0 && direct.nb < nbQualifies ? 1 : 0) + (tous.length > nbQualifies ? 1 : 0);
+  const H = debut + tous.length * LIGNE + nbSep * 56 + 110;
+  const c = document.createElement('canvas'); c.width = IMG.L; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = IMG.fond; ctx.fillRect(0, 0, IMG.L, H);
+  imgEntete(ctx, await imgChargerLogo(), t('live_rank_title'));
+  // Colonnes : # · Joueur (nom + pseudo) · Groupe · Pts/match · Matchs joués
+  const col = { rang: IMG.marge + 20, joueur: IMG.marge + 96, grp: 700, pts: 840, mj: 975 };
+  ctx.font = imgPolice(22, true); ctx.fillStyle = IMG.gris;
+  ctx.fillText('#', col.rang, 262); ctx.fillText(t('rank_player'), col.joueur, 262);
+  ctx.textAlign = 'center';
+  ctx.fillText(t('qual_grp'), col.grp, 262); ctx.fillText(t('qual_ptsm'), col.pts, 262); ctx.fillText(t('rank_mj'), col.mj, 262);
+  ctx.textAlign = 'left';
+  let y = debut;
+  tous.forEach((f, i) => {
+    if (direct.nb > 0 && i === direct.nb && direct.nb < nbQualifies) {
+      imgSeparateur(ctx, y + 22, t('sep_directs').replace('{n}', direct.nb).replace('{tour}', nomTour(direct.tour).toUpperCase())); y += 56;
+    }
+    if (i === nbQualifies) {
+      imgSeparateur(ctx, y + 22, t(finalesLancees ? 'sep_qualifies' : 'sep_virtuels').replace('{n}', nbQualifies)); y += 56;
+    }
+    const qualifie = i < nbQualifies;
+    ctx.fillStyle = qualifie ? '#FFFDF5' : '#FFFFFF';
+    ctx.beginPath(); ctx.roundRect(IMG.marge, y, IMG.L - 2 * IMG.marge, LIGNE - 8, 14); ctx.fill();
+    const s = f.stats, m = s.matches || 0;
+    const base = y + 44;
+    ctx.fillStyle = qualifie ? IMG.or : IMG.gris; ctx.font = imgPolice(30, true);
+    ctx.fillText(String(i + 1), col.rang, base);
+    const nom = noms[f.player], largeur = col.grp - col.joueur - 60;
+    ctx.fillStyle = IMG.noir; ctx.font = imgPolice(28, qualifie);
+    const principal = imgCouper(ctx, nom || f.player, largeur);
+    ctx.fillText(principal, col.joueur, base);
+    if (nom) {
+      const w = ctx.measureText(principal + '  ').width;
+      ctx.fillStyle = '#AAAAAA'; ctx.font = imgPolice(22);
+      if (w < largeur - 40) ctx.fillText(imgCouper(ctx, '(' + f.player + ')', largeur - w), col.joueur + w, base);
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = IMG.gris; ctx.font = imgPolice(24);
+    ctx.fillText(nomGroupe(f.group, true), col.grp, base);
+    ctx.fillStyle = IMG.noir; ctx.font = imgPolice(28, true);
+    ctx.fillText(m ? (s.points / m).toFixed(2) : '0.00', col.pts, base);
+    ctx.fillStyle = IMG.gris; ctx.font = imgPolice(26);
+    ctx.fillText(String(m), col.mj, base);
+    ctx.textAlign = 'left';
+    y += LIGNE;
+  });
+  imgPied(ctx, H - 40);
+  return c;
+}
+
+async function dessinerGroupes() {
+  const standings = computeStandings();
+  const groupes = Object.keys(standings).sort((a, b) => (parseInt(a.replace(/\D/g, '')) || 0) - (parseInt(b.replace(/\D/g, '')) || 0));
+  if (!groupes.length) return null;
+  const qualifies = new Set(discoverFinalists(standings, state?.settings?.finalistsCount || 8).map(f => f.player));
+  const LIGNE = 62, TITRE = 120;
+  const H = 260 + groupes.reduce((h, g) => h + TITRE + Object.keys(standings[g]).length * LIGNE + 36, 0) + 70;
+  const c = document.createElement('canvas'); c.width = IMG.L; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = IMG.fond; ctx.fillRect(0, 0, IMG.L, H);
+  imgEntete(ctx, await imgChargerLogo(), t('tab_groups') || 'Groupes');
+  const col = { rang: IMG.marge + 40, joueur: IMG.marge + 100, pts: 760, mj: 870, v: 970 };
+  let y = 260;
+  groupes.forEach(grp => {
+    const g = standings[grp], ordre = sortGroup(g);
+    const hCarte = TITRE + ordre.length * LIGNE + 10;
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(IMG.marge, y, IMG.L - 2 * IMG.marge, hCarte, 22); ctx.fill();
+    ctx.fillStyle = IMG.or; ctx.font = imgPolice(32, true);
+    ctx.fillText(nomGroupe(grp).toUpperCase(), IMG.marge + 32, y + 52);
+    ctx.font = imgPolice(22, true); ctx.fillStyle = IMG.gris;
+    ctx.fillText('#', col.rang, y + 98); ctx.fillText(t('rank_player'), col.joueur, y + 98);
+    ctx.textAlign = 'center';
+    ctx.fillText(t('rank_pts'), col.pts, y + 98); ctx.fillText(t('rank_mj'), col.mj, y + 98); ctx.fillText(t('rank_v'), col.v, y + 98);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = IMG.orPale; ctx.fillRect(IMG.marge + 24, y + 110, IMG.L - 2 * IMG.marge - 48, 3);
+    let yl = y + TITRE;
+    ordre.forEach((p, i) => {
+      const st = g[p], q = qualifies.has(p);
+      if (q) { ctx.fillStyle = '#FFFDF5'; ctx.fillRect(IMG.marge + 24, yl, IMG.L - 2 * IMG.marge - 48, LIGNE); }
+      const base = yl + 41;
+      ctx.fillStyle = q ? IMG.or : IMG.gris; ctx.font = imgPolice(28, true); ctx.fillText(String(i + 1), col.rang, base);
+      ctx.fillStyle = IMG.noir; ctx.font = imgPolice(28, q);
+      ctx.fillText(imgCouper(ctx, p, col.pts - col.joueur - 70), col.joueur, base);
+      ctx.textAlign = 'center';
+      ctx.font = imgPolice(28, true); ctx.fillText(String(st.points), col.pts, base);
+      ctx.font = imgPolice(26); ctx.fillStyle = IMG.gris;
+      ctx.fillText(String(st.matches), col.mj, base); ctx.fillText(String(st.totalWins), col.v, base);
+      ctx.textAlign = 'left';
+      yl += LIGNE;
+    });
+    y += hCarte + 36;
+  });
+  imgPied(ctx, H - 34);
+  return c;
+}
+
+// Dessine, montre l'aperçu, puis ouvre le menu de partage du téléphone.
+window.partagerImage = async function(type) {
+  if (!isAdmin) return;
+  const sortie = 'image-' + type + '-res';
+  const canvas = type === 'groupes' ? await dessinerGroupes() : await dessinerClassement();
+  if (!canvas) { showMsg(sortie, t('image_vide'), false); return; }
+  const apercu = document.getElementById('image-apercu');
+  if (apercu) { apercu.src = canvas.toDataURL('image/png'); apercu.style.display = 'block'; }
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const jour = new Date().toISOString().slice(0, 10);
+  const fichier = new File([blob], (type === 'groupes' ? 'groupes-' : 'classement-') + jour + '.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+    try {
+      await navigator.share({ files: [fichier], title: state?.settings?.name || 'Air Base Chess Tour' });
+      showMsg(sortie, t('image_partagee'));
+    } catch (e) {
+      if (e.name !== 'AbortError') showMsg(sortie, t('image_echec'), false);
+    }
+    return;
+  }
+  // Pas de partage de fichiers (souvent sur ordinateur) : téléchargement.
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fichier.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  showMsg(sortie, t('image_telechargee'));
+};
 
 // ── RUBRIQUES DE RAPPEL (Admin → Notifs) ──
 // Chaque rubrique a son champ, pré-rempli et tenu à jour tant que l'admin ne l'a pas

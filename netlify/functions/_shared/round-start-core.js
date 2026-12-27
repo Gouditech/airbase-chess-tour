@@ -101,7 +101,8 @@ function construireAnnonce(settings, games, finals, aujourdhui) {
     let txt = T.ouverte(nomRonde, date);
     const n = retardsPoules.length + retardsFinales.length;
     if (n) {
-      txt += '\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
+      // Ligne vide avant les retards : l'annonce et le rappel se lisent comme deux blocs.
+      txt += '\n\n' + (rondesEnRetard.length === 1 && !retardsFinales.length
         ? T.retardsDe(rondesEnRetard[0])
         : T.retardsPrec);
       retardsPoules.forEach(g => {
@@ -122,6 +123,7 @@ async function runRoundStart(siteUrl, maintenant = new Date()) {
   const isDev = String(siteUrl || '').includes('dev--');
   const subPath = isDev ? 'subscriptions-dev' : 'subscriptions';
   const cleAnnonce = isDev ? 'roundAnnouncedDev' : 'roundAnnounced';
+  const cleBilan = isDev ? 'roundAnnounceInfoDev' : 'roundAnnounceInfo';
 
   if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY || !DB_URL)
     return { sent: false, code: 'no_config' };
@@ -169,6 +171,12 @@ async function runRoundStart(siteUrl, maintenant = new Date()) {
       } else res.failed++;
     }
   }
+  // Bilan gardé dans la base : la rubrique « Annonce de début de ronde » l'affiche
+  // (« envoyée le … à N appareils »), sans dépendre des journaux Netlify, éphémères.
+  await fbWrite('settings/' + cleBilan, {
+    cle: annonce.cle, date: new Date().toISOString(), mode: 'auto',
+    success: res.success, failed: res.failed, cleaned: res.cleaned
+  }).catch(() => {});
   return res;
 }
 
